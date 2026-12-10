@@ -68,6 +68,19 @@ Enjoy setting up your ComfyUI-ToSVG tool! If you encounter any issues or need fu
 - [x] Add SVG preview node
 - [x] Color and BW mode split
 
+### Contributing
+
+Contributions to this project are welcome!
+
+Before submitting a pull request, please make sure unit tests pass:
+
+```shell
+docker compose run --build --rm test-vtracer-06
+docker compose run --build --rm test-vtracer-10
+```
+
+With `requirements.txt` installed locally, `python -m unittest` tests your installed VTracer version.
+
 ---
 
 Enjoy converting your raster images to SVG with this handy tool! If you have any questions or need further assistance, don't hesitate to reach out.

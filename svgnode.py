@@ -23,6 +23,31 @@ def pil2tensor(image):
     """PIL图像转Tensor"""
     return torch.from_numpy(np.array(image).astype(np.float32) / 255.0).unsqueeze(0)
 
+def _convert_pixels_to_svg(image, *, colormode, mode, **options):
+    use_legacy_vtracer_api = hasattr(vtracer, "convert_pixels_to_svg")
+
+    if image.mode != "RGBA":
+        image = image.convert("RGBA")
+
+    if use_legacy_vtracer_api:
+        return vtracer.convert_pixels_to_svg(
+            list(image.getdata()),
+            size=image.size,
+            colormode=colormode,
+            mode=mode,
+            **options,
+        )
+
+    fit_mode = "pixel" if mode == "none" else mode
+    clustering = "bw" if colormode == "binary" else "color-cluster"
+    config = vtracer.Config(
+        clustering=clustering,
+        mode=fit_mode,
+        **options,
+    )
+    width, height = image.size
+    return config.convert_pixels(image.tobytes(), width, height)
+
 class TS_ImageQuantize:
     """
     图像量化：通过减少图像中的颜色数量来优化矢量转换过程。
@@ -103,17 +128,9 @@ class TS_ImageToSVGStringColor_Vtracer:
         for i in image:
             i = torch.unsqueeze(i, 0)
             _image = tensor2pil(i)
-            
-            if _image.mode != 'RGBA':
-                alpha = Image.new('L', _image.size, 255)
-                _image.putalpha(alpha)
 
-            pixels = list(_image.getdata())
-            size = _image.size
-
-            svg_str = vtracer.convert_pixels_to_svg(
-                pixels,
-                size=size,
+            svg_str = _convert_pixels_to_svg(
+                _image,
                 colormode="color",
                 hierarchical=hierarchical,
                 mode=mode,
@@ -159,17 +176,9 @@ class TS_ImageToSVGStringBW_Vtracer:
         for i in image:
             i = torch.unsqueeze(i, 0)
             _image = tensor2pil(i)
-            
-            if _image.mode != 'RGBA':
-                alpha = Image.new('L', _image.size, 255)
-                _image.putalpha(alpha)
 
-            pixels = list(_image.getdata())
-            size = _image.size
-
-            svg_str = vtracer.convert_pixels_to_svg(
-                pixels,
-                size=size,
+            svg_str = _convert_pixels_to_svg(
+                _image,
                 colormode="binary",
                 mode=mode,
                 filter_speckle=filter_speckle,
