@@ -1,0 +1,16 @@
+services:
+  test-vtracer-06:
+    build:
+      context: .
+      dockerfile: tests/Dockerfile
+      args:
+        VTRACER_VERSION: "0.6.15"
+    command: ["python", "-m", "unittest"]
+
+  test-vtracer-10:
+    build:
+      context: .
+      dockerfile: tests/Dockerfile
+      args:
+        VTRACER_VERSION: "1.0.0"
+    command: ["python", "-m", "unittest"]
